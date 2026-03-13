@@ -1,261 +1,236 @@
-// --- DATA & STATE ---
-const AppState = {
-    score: parseInt(localStorage.getItem('it_pro_score')) || 0,
-    gamesDone: JSON.parse(localStorage.getItem('it_pro_done')) || [],
-    getRank: function() {
-        if (this.score < 1000) return { name: 'Newbie', color: 'text-slate-400' };
-        if (this.score < 2500) return { name: 'Junior', color: 'text-green-400' };
-        if (this.score < 5000) return { name: 'Middle', color: 'text-blue-400' };
-        if (this.score < 8000) return { name: 'Senior', color: 'text-purple-400' };
-        return { name: 'Legend', color: 'text-yellow-400' };
-    },
-    games: [
-        // 1-10 O'yinlar (Mavjudlari va yangilanganlari)
-        { id: 1, title: 'Binary Hero', cat: 'CS', type: 'binary', target: 42, icon: 'fa-microchip' },
-        { id: 2, title: 'HTML Tags', cat: 'Web', type: 'quiz', q: 'Rasm qo\'shish uchun qaysi teg ishlatiladi?', a: '<img>', o: ['<pic>', '<img>', '<image>', '<src>'], icon: 'fa-code' },
-        { id: 3, title: 'JS Logic', cat: 'Dev', type: 'quiz', q: '2 + "2" natijasi nima?', a: '22', o: ['4', '22', 'NaN', 'Error'], icon: 'fa-js' },
-        { id: 4, title: 'Kiber Shield', cat: 'Cyber', type: 'quiz', q: 'Eng xavfsiz protokolni tanlang:', a: 'HTTPS', o: ['HTTP', 'FTP', 'HTTPS', 'Telnet'], icon: 'fa-shield-virus' },
-        { id: 5, title: 'SQL Master', cat: 'Data', type: 'quiz', q: 'Ma\'lumotlarni o\'chirish buyrug\'i?', a: 'DELETE', o: ['REMOVE', 'DROP', 'DELETE', 'CLEAR'], icon: 'fa-database' },
-        { id: 6, title: 'Linux Bash', cat: 'Ops', type: 'quiz', q: 'Hozirgi katalogni ko\'rish buyrug\'i?', a: 'ls', o: ['cd', 'ls', 'pwd', 'dir'], icon: 'fa-terminal' },
-        { id: 7, title: 'Python Style', cat: 'Dev', type: 'quiz', q: 'Python-da funksiya qanday boshlanadi?', a: 'def', o: ['func', 'define', 'function', 'def'], icon: 'fa-brands fa-python' },
-        { id: 8, title: 'React Core', cat: 'Web', type: 'quiz', q: 'React qaysi kompaniya tomonidan yaratilgan?', a: 'Meta', o: ['Google', 'Meta', 'Amazon', 'Microsoft'], icon: 'fa-atom' },
-        { id: 9, title: 'Git Flow', cat: 'Ops', type: 'quiz', q: 'O\'zgarishlarni yuklash buyrug\'i?', a: 'git push', o: ['git push', 'git pull', 'git commit', 'git add'], icon: 'fa-code-branch' },
-        { id: 10, title: 'Binary Easy', cat: 'CS', type: 'binary', target: 15, icon: 'fa-microchip' },
+const games = [
+    { id: 1, name: "Sonni Top", icon: "fa-hashtag", color: "from-red-500 to-orange-500" },
+    { id: 2, name: "Tezkor Clicker", icon: "fa-mouse", color: "from-blue-500 to-cyan-500" },
+    { id: 3, name: "Rangni Top", icon: "fa-eye", color: "from-green-500 to-emerald-500" },
+    { id: 4, name: "Matematik Genius", icon: "fa-calculator", color: "from-purple-500 to-pink-500" },
+    { id: 5, name: "Emoji Xotira", icon: "fa-brain", color: "from-yellow-500 to-amber-500" },
+    { id: 6, name: "Tosh-Qaychi-Qog'oz", icon: "fa-hand-back-fist", color: "from-indigo-500 to-violet-500" },
+    { id: 7, name: "Reaction Time", icon: "fa-bolt", color: "from-yellow-300 to-orange-400" },
+    { id: 8, name: "Omadli Tangacha", icon: "fa-coins", color: "from-gray-400 to-slate-600" },
+    { id: 9, name: "Tic-Tac-Toe", icon: "fa-xmarks-lines", color: "from-rose-500 to-red-600" },
+    { id: 10, name: "Dice Roller", icon: "fa-dice", color: "from-blue-600 to-blue-800" },
+    { id: 11, name: "Rang Tanlash", icon: "fa-palette", color: "from-teal-400 to-green-500" },
+    { id: 12, name: "Typing Test", icon: "fa-keyboard", color: "from-sky-500 to-indigo-500" },
+    { id: 13, name: "Ballon Pop", icon: "fa-circle-dot", color: "from-pink-400 to-rose-400" },
+    { id: 14, name: "Omad G'ildiragi", icon: "fa-spinner", color: "from-amber-600 to-yellow-700" },
+    { id: 15, name: "Password Gen", icon: "fa-key", color: "from-slate-700 to-black" },
+    { id: 16, name: "BMI Calc", icon: "fa-weight-scale", color: "from-emerald-400 to-cyan-500" },
+    { id: 17, name: "Fast Math (T/X)", icon: "fa-check-double", color: "from-red-400 to-green-400" },
+    { id: 18, name: "Vaqtni To'xtat", icon: "fa-stopwatch", color: "from-orange-500 to-red-600" },
+    { id: 19, name: "Lotto 6/49", icon: "fa-ticket", color: "from-purple-600 to-blue-600" },
+    { id: 20, name: "Rangli So'zlar", icon: "fa-font", color: "from-lime-500 to-green-600" }
+];
 
-        // 11-20 Yangi o'yinlar
-        { id: 11, title: 'CSS Flex', cat: 'Web', type: 'quiz', q: 'Elementlarni vertikal markazlash (Flex)?', a: 'align-items', o: ['justify-content', 'align-items', 'text-align', 'float'], icon: 'fa-layer-group' },
-        { id: 12, title: 'Binary Medium', cat: 'CS', type: 'binary', target: 27, icon: 'fa-microchip' },
-        { id: 13, title: 'Node JS', cat: 'Dev', type: 'quiz', q: 'Node.js paket menejeri nima?', a: 'NPM', o: ['PIP', 'NPM', 'Composer', 'NuGet'], icon: 'fa-node-js' },
-        { id: 14, title: 'UX/UI', cat: 'Design', type: 'quiz', q: 'Saytning skeleti nima deyiladi?', a: 'Wireframe', o: ['Layout', 'Prototype', 'Wireframe', 'Mockup'], icon: 'fa-pen-nib' },
-        { id: 15, title: 'Security', cat: 'Cyber', type: 'quiz', q: 'DDoS hujumi maqsadi nima?', a: 'Xizmatni to\'xtatish', o: ['Kod o\'g\'irlash', 'Xizmatni to\'xtatish', 'Parol buzish', 'Rasm yuklash'], icon: 'fa-user-secret' },
-        { id: 16, title: 'API REST', cat: 'Dev', type: 'quiz', q: 'Ma\'lumot olish metodi qaysi?', a: 'GET', o: ['POST', 'PUT', 'DELETE', 'GET'], icon: 'fa-cloud' },
-        { id: 17, title: 'Binary Pro', cat: 'CS', type: 'binary', target: 63, icon: 'fa-microchip' },
-        { id: 18, title: 'Algorithms', cat: 'CS', type: 'quiz', q: 'Massivni saralash algoritmi?', a: 'Bubble sort', o: ['Binary search', 'Bubble sort', 'Deep search', 'DFS'], icon: 'fa-gears' },
-        { id: 19, title: 'Sass/SCSS', cat: 'Web', type: 'quiz', q: 'SCSS nima?', a: 'CSS preprotsessor', o: ['JS kutubxona', 'CSS preprotsessor', 'Ma\'lumotlar bazasi', 'Brauzer'], icon: 'fa-sass' },
-        { id: 20, title: 'Binary Legend', cat: 'CS', type: 'binary', target: 55, icon: 'fa-microchip' }
-    ]
-};
+const grid = document.getElementById('gameGrid');
+const display = document.getElementById('gameDisplay');
+const canvas = document.getElementById('gameCanvas');
+const title = document.getElementById('currentGameTitle');
 
-// --- NAVIGATION ---
-function showSection(section) {
-    const main = document.getElementById('app');
-    main.style.opacity = '0';
-    
-    setTimeout(() => {
-        if (section === 'home') renderHome(main);
-        if (section === 'games') renderGames(main);
-        if (section === 'profile') renderProfile(main);
-        main.style.opacity = '1';
-        updateUI();
-    }, 300);
-}
-
-function renderHome(container) {
-    container.innerHTML = `
-        <div class="text-center space-y-8 mb-20 animate-up">
-            <div class="inline-block level-badge bg-blue-600/20 text-blue-500 px-6 py-2 rounded-full font-black italic text-xs uppercase tracking-widest border border-blue-500/30">
-                IT-QUEST PLATFORMASIGA XUSH KELIBSIZ
-            </div>
-            <h1 class="text-7xl md:text-8xl font-black tracking-tighter italic leading-none">
-                DASTURCHI <br> <span class="text-blue-500">LEVELINI</span> OSHIRING
-            </h1>
-            <p class="text-slate-400 text-xl max-w-2xl mx-auto font-medium">
-                Professional mini-o'yinlar, real testlar va kiberxavfsizlik topshiriqlari orqali tajribangizni oshiring.
-            </p>
-            <div class="flex justify-center gap-6">
-                <button onclick="showSection('games')" class="bg-blue-600 hover:bg-blue-500 px-12 py-5 rounded-[2rem] font-black text-lg shadow-2xl shadow-blue-600/40 transition-all active:scale-95">O'YINLARNI BOSHLASH</button>
-            </div>
+// UI Generatsiya
+games.forEach(game => {
+    const card = document.createElement('div');
+    card.className = "glass p-6 rounded-3xl cursor-pointer transform hover:-translate-y-2 transition-all flex flex-col items-center group relative overflow-hidden shadow-lg";
+    card.onclick = () => startGame(game.id);
+    card.innerHTML = `
+        <div class="bg-gradient-to-br ${game.color} w-16 h-16 rounded-2xl flex items-center justify-center text-white text-2xl mb-4 shadow-lg group-hover:scale-110 transition">
+            <i class="fas ${game.icon}"></i>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="glass p-10 rounded-[3rem] text-center border-t-4 border-blue-500">
-                <i class="fas fa-brain text-4xl text-blue-500 mb-6"></i>
-                <h3 class="text-2xl font-bold mb-2">Mantiq</h3>
-                <p class="text-slate-500">Algoritmlar va ikkilik tizim orqali miyani charxlab oling.</p>
-            </div>
-            <div class="glass p-10 rounded-[3rem] text-center border-t-4 border-purple-500">
-                <i class="fas fa-shield-alt text-4xl text-purple-500 mb-6"></i>
-                <h3 class="text-2xl font-bold mb-2">Xavfsizlik</h3>
-                <p class="text-slate-500">Kiberxavfsizlik asoslari va tarmoq himoyasini o'rganing.</p>
-            </div>
-            <div class="glass p-10 rounded-[3rem] text-center border-t-4 border-emerald-500">
-                <i class="fas fa-code text-4xl text-emerald-500 mb-6"></i>
-                <h3 class="text-2xl font-bold mb-2">Dasturlash</h3>
-                <p class="text-slate-500">Eng mashhur tillar va texnologiyalar bo'yicha testlar.</p>
-            </div>
-        </div>
+        <h3 class="text-lg font-bold">${game.name}</h3>
+        <p class="text-[10px] mt-2 opacity-50 uppercase tracking-widest">O'ynash</p>
     `;
+    grid.appendChild(card);
+});
+
+if(document.getElementById('themeToggle')) {
+    document.getElementById('themeToggle').onclick = () => document.documentElement.classList.toggle('dark');
 }
 
-function renderGames(container) {
-    container.innerHTML = `
-        <div class="flex justify-between items-end mb-12">
-            <h2 class="text-4xl font-black italic uppercase">Barcha O'yinlar</h2>
-            <p class="text-slate-500 font-bold uppercase tracking-widest text-xs">${AppState.games.length} ta vazifa mavjud</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            ${AppState.games.map(g => `
-                <div onclick="launchGame(${g.id})" class="glass p-8 rounded-[2.5rem] game-card cursor-pointer group relative overflow-hidden">
-                    <div class="absolute -right-4 -top-4 w-24 h-24 bg-blue-600/5 rounded-full blur-2xl group-hover:bg-blue-600/20 transition-all"></div>
-                    <div class="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center text-3xl text-blue-500 mb-8 group-hover:rotate-12 transition-all">
-                        <i class="fas ${g.icon}"></i>
-                    </div>
-                    <h3 class="text-2xl font-black mb-2 italic">${g.title}</h3>
-                    <div class="flex justify-between items-center mt-6">
-                        <span class="text-[10px] font-black px-4 py-1 bg-white/5 rounded-full text-slate-400 uppercase tracking-widest">${g.cat}</span>
-                        ${AppState.gamesDone.includes(g.id) ? '<i class="fas fa-check-circle text-emerald-500 text-xl"></i>' : '<i class="fas fa-arrow-right text-slate-700"></i>'}
-                    </div>
-                </div>
-            `).join('')}
-        </div>
-    `;
+function closeGame() { 
+    display.classList.add('hidden'); 
+    canvas.innerHTML = ''; 
+    if(window.si) clearInterval(window.si);
 }
 
-function renderProfile(container) {
-    const rank = AppState.getRank();
-    container.innerHTML = `
-        <div class="max-w-5xl mx-auto">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="glass p-10 rounded-[3rem] text-center flex flex-col items-center">
-                    <div class="w-40 h-40 rounded-full bg-gradient-to-tr from-blue-600 to-purple-600 p-1 mb-8">
-                        <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center text-6xl">
-                            <i class="fas fa-user-ninja"></i>
-                        </div>
-                    </div>
-                    <h2 class="text-3xl font-black italic mb-2">USER_PRO</h2>
-                    <span class="px-6 py-2 bg-blue-600/20 ${rank.color} rounded-full font-black text-xs uppercase tracking-widest mb-10">${rank.name}</span>
-                    <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden mb-2">
-                        <div class="bg-blue-600 h-full" style="width: ${(AppState.score % 1000) / 10}%"></div>
-                    </div>
-                    <p class="text-[10px] text-slate-500 font-bold uppercase">Keyingi darajagacha: ${1000 - (AppState.score % 1000)} XP</p>
-                </div>
-                
-                <div class="md:col-span-2 space-y-8">
-                    <div class="glass p-10 rounded-[3rem]">
-                        <h3 class="text-xl font-black italic mb-8 uppercase tracking-widest text-blue-500">Statistika</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
-                            <div class="bg-white/5 p-6 rounded-[2rem] text-center">
-                                <p class="text-3xl font-black">${AppState.score}</p>
-                                <p class="text-[10px] text-slate-500 font-bold uppercase">Umumiy Ball</p>
-                            </div>
-                            <div class="bg-white/5 p-6 rounded-[2rem] text-center">
-                                <p class="text-3xl font-black">${AppState.gamesDone.length}</p>
-                                <p class="text-[10px] text-slate-500 font-bold uppercase">O'yinlar</p>
-                            </div>
-                            <div class="bg-white/5 p-6 rounded-[2rem] text-center">
-                                <p class="text-3xl font-black">${Math.floor(AppState.score/1000) + 1}</p>
-                                <p class="text-[10px] text-slate-500 font-bold uppercase">Level</p>
-                            </div>
-                        </div>
-                    </div>
+function startGame(id) {
+    display.classList.remove('hidden');
+    const game = games.find(g => g.id === id);
+    title.innerText = game.name;
+    canvas.innerHTML = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
-                    <div class="glass p-10 rounded-[3rem]">
-                        <h3 class="text-xl font-black italic mb-6 uppercase tracking-widest text-purple-500">Mening Yutuqlarim</h3>
-                        <div class="flex flex-wrap gap-4">
-                            ${AppState.score > 0 ? '<div class="w-12 h-12 bg-yellow-500/20 text-yellow-500 rounded-xl flex items-center justify-center" title="Boshlovchi"><i class="fas fa-star"></i></div>' : ''}
-                            ${AppState.score > 1000 ? '<div class="w-12 h-12 bg-blue-500/20 text-blue-500 rounded-xl flex items-center justify-center" title="Aktiv"><i class="fas fa-fire"></i></div>' : ''}
-                            ${AppState.score > 3000 ? '<div class="w-12 h-12 bg-purple-500/20 text-purple-500 rounded-xl flex items-center justify-center" title="Master"><i class="fas fa-crown"></i></div>' : ''}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-// --- GAME ENGINE ---
-function launchGame(id) {
-    const g = AppState.games.find(x => x.id === id);
-    document.getElementById('gTitle').innerText = g.title;
-    document.getElementById('gIcon').innerHTML = `<i class="fas ${g.icon}"></i>`;
-    document.getElementById('gameModal').classList.remove('hidden');
-    
-    const viewport = document.getElementById('gViewport');
-    if (g.type === 'binary') startBinary(viewport, g);
-    else startQuiz(viewport, g);
-}
-
-function startBinary(ctx, g) {
-    window.currentBinary = [0,0,0,0,0,0];
-    const vals = [32, 16, 8, 4, 2, 1];
-    ctx.innerHTML = `
-        <div class="text-center">
-            <p class="text-slate-500 font-bold uppercase tracking-widest mb-6">Sonni 6-bitda ko'rsating:</p>
-            <h1 class="text-8xl font-black italic mb-12 text-blue-500">${g.target}</h1>
-            <div class="flex gap-4 mb-12" id="bitRow">
-                ${vals.map((v, i) => `<button onclick="toggleBit(this, ${v}, ${i}, ${g.target}, ${g.id})" class="w-16 h-24 bg-slate-900 border-2 border-white/5 rounded-2xl text-2xl font-bold transition-all hover:border-blue-500">0</button>`).join('')}
-            </div>
-            <div id="binCurrent" class="text-2xl font-black italic opacity-50">0</div>
-        </div>
-    `;
-}
-
-window.toggleBit = (btn, val, idx, target, gId) => {
-    const active = btn.classList.toggle('bg-blue-600');
-    btn.classList.toggle('border-blue-400');
-    btn.innerText = active ? '1' : '0';
-    window.currentBinary[idx] = active ? val : 0;
-    
-    const sum = window.currentBinary.reduce((a, b) => a + b, 0);
-    document.getElementById('binCurrent').innerText = sum;
-    if (sum === target) victory(gId, 200);
-};
-
-function startQuiz(ctx, g) {
-    ctx.innerHTML = `
-        <div class="w-full max-w-2xl">
-            <h2 class="text-3xl font-black italic text-center mb-12 leading-tight">"${g.q}"</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                ${g.o.map(opt => `<button onclick="checkQuiz('${opt}', '${g.a}', ${g.id})" class="p-6 bg-slate-900 hover:bg-blue-600 border border-white/5 rounded-[1.5rem] font-bold text-lg transition-all active:scale-95 shadow-xl">${opt}</button>`).join('')}
-            </div>
-        </div>
-    `;
-}
-
-window.checkQuiz = (val, correct, gId) => {
-    if (val === correct) victory(gId, 100);
-    else {
-        event.target.classList.add('bg-red-500/20', 'border-red-500');
-        setTimeout(() => event.target.classList.remove('bg-red-500/20', 'border-red-500'), 500);
-    }
-};
-
-function victory(gId, xp) {
-    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#3b82f6', '#8b5cf6', '#ffffff'] });
-    AppState.score += xp;
-    if (!AppState.gamesDone.includes(gId)) AppState.gamesDone.push(gId);
-    
-    localStorage.setItem('it_pro_score', AppState.score);
-    localStorage.setItem('it_pro_done', JSON.stringify(AppState.gamesDone));
-    
-    document.getElementById('gViewport').innerHTML = `
-        <div class="text-center animate-up">
-            <div class="w-24 h-24 bg-emerald-500 rounded-full flex items-center justify-center text-white text-4xl mx-auto mb-6 shadow-2xl shadow-emerald-500/40">
-                <i class="fas fa-check"></i>
-            </div>
-            <h2 class="text-5xl font-black italic mb-2">DAHSHAT!</h2>
-            <p class="text-yellow-500 font-bold tracking-widest text-xl">+${xp} XP BALL</p>
-        </div>
-    `;
-    setTimeout(closeGame, 2000);
-}
-
-function updateUI() {
-    document.getElementById('totalScoreUI').innerText = AppState.score + ' XP';
-    const rank = AppState.getRank();
-    const rankEl = document.getElementById('rankName');
-    if (rankEl) {
-        rankEl.innerText = rank.name;
-        rankEl.className = `text-[10px] font-black uppercase italic ${rank.color}`;
+    switch(id) {
+        case 1: // Sonni top
+            let rNum = Math.floor(Math.random() * 50) + 1;
+            canvas.innerHTML = `
+                <input type="number" id="i1" class="p-3 glass rounded-xl w-24 text-center text-2xl border-none outline-none bg-white/10 text-white">
+                <button onclick="l1(${rNum})" class="bg-cyan-600 px-6 py-3 ml-2 rounded-xl font-bold">Tekshirish</button>
+                <p id="r1" class="mt-4 text-xl"></p>
+            `;
+            break;
+        case 2: // Clicker
+            let c2 = 0;
+            canvas.innerHTML = `<h1 class="text-6xl font-bold mb-4" id="r2">0</h1><button onclick="document.getElementById('r2').innerText=++c2" class="w-32 h-32 rounded-full bg-blue-600 shadow-xl active:scale-95 text-xl font-bold transition">BOS!</button>`;
+            break;
+        case 3: // Rangni top
+            let colors = ['#FF5733', '#33FF57', '#3357FF', '#F333FF', '#FAFF33'];
+            let target = colors[Math.floor(Math.random()*colors.length)];
+            canvas.innerHTML = `<p class="mb-4">Rangni toping: <span style="color:${target}; font-weight:bold;">${target}</span></p><div class="flex gap-4" id="b3"></div>`;
+            colors.forEach(c => {
+                const b = document.createElement('div');
+                b.className = "w-16 h-16 rounded-xl cursor-pointer shadow-lg hover:scale-105 transition"; 
+                b.style.backgroundColor = c;
+                b.onclick = () => { alert(c===target ? "To'g'ri!" : "Xato!"); startGame(3); };
+                document.getElementById('b3').appendChild(b);
+            });
+            break;
+        case 4: // Math
+            let a4 = Math.floor(Math.random()*20), b4 = Math.floor(Math.random()*20);
+            canvas.innerHTML = `<p class="text-4xl mb-4">${a4} + ${b4} = ?</p><input type="number" id="i4" class="p-2 glass w-24 text-center text-xl bg-white/10 border-none rounded-lg"><button onclick="l4(${a4+b4})" class="bg-purple-600 px-6 py-2 ml-2 rounded-lg font-bold">OK</button>`;
+            break;
+        case 5: // Emoji Memory
+            let emojis = ['🍎','🍌','🍇','🍎','🍌','🍇'];
+            emojis.sort(() => Math.random() - 0.5);
+            canvas.innerHTML = `<div class="grid grid-cols-3 gap-2" id="b5"></div>`;
+            emojis.forEach(e => {
+                const b = document.createElement('button');
+                b.className = "w-16 h-16 glass text-2xl rounded-xl bg-white/5"; b.innerText = "?";
+                b.onclick = () => { b.innerText = e; setTimeout(() => b.innerText="?", 1000); };
+                document.getElementById('b5').appendChild(b);
+            });
+            break;
+        case 6: // RPS
+            canvas.innerHTML = `<div class="flex gap-4"><button onclick="l6('🪨')" class="text-4xl p-4 glass rounded-2xl bg-white/5 hover:bg-white/10">🪨</button><button onclick="l6('✂️')" class="text-4xl p-4 glass rounded-2xl bg-white/5 hover:bg-white/10">✂️</button><button onclick="l6('📄')" class="text-4xl p-4 glass rounded-2xl bg-white/5 hover:bg-white/10">📄</button></div><p id="r6" class="mt-6 text-xl font-bold"></p>`;
+            break;
+        case 7: // Reaction
+            canvas.innerHTML = `<div id="b7" onclick="l7()" class="w-64 h-64 bg-red-500 rounded-3xl flex items-center justify-center cursor-pointer text-white font-bold text-2xl transition-colors">KUTING...</div>`;
+            window.reactionTriggered = false;
+            setTimeout(() => { 
+                const box = document.getElementById('b7');
+                if(box) {
+                    box.classList.replace('bg-red-500', 'bg-green-500'); 
+                    box.innerText = "BOSING!"; 
+                    window.startTime = Date.now();
+                    window.reactionTriggered = true;
+                }
+            }, Math.random()*3000 + 2000);
+            break;
+        case 8: // Coin
+            canvas.innerHTML = `<div id="r8" class="text-7xl mb-6 transition-transform">🪙</div><button onclick="l8()" class="bg-slate-600 px-8 py-3 rounded-xl font-bold uppercase tracking-widest">Otish</button>`;
+            break;
+        case 9: // TicTacToe
+            canvas.innerHTML = `<div class="grid grid-cols-3 gap-2" id="b9"></div>`;
+            for(let i=0; i<9; i++) {
+                let b = document.createElement('button'); 
+                b.className = "w-20 h-20 glass text-3xl font-bold rounded-xl bg-white/5";
+                b.onclick = () => { if(!b.innerText) b.innerText = "X"; };
+                document.getElementById('b9').appendChild(b);
+            }
+            break;
+        case 10: // Dice
+            canvas.innerHTML = `<div id="r10" class="text-8xl mb-4">🎲</div><button onclick="l10()" class="bg-blue-700 px-8 py-2 rounded-xl font-bold">Roll</button>`;
+            break;
+        case 11: // Color Match
+            let c11 = ['red','blue','green','yellow'];
+            let t11 = c11[Math.floor(Math.random()*4)];
+            canvas.innerHTML = `<p class="text-xl mb-4" style="color:${t11}; font-weight:bold;">Qaysi rang yozilgan?</p><div class="flex gap-2">${c11.map(c => `<button onclick="alert('${c}'==='${t11}'?'To\'g\'ri':'Xato')" class="p-2 glass rounded bg-white/5 px-4">${c}</button>`).join('')}</div>`;
+            break;
+        case 12: // Typing
+            let targetWord = "JAVASCRIPT";
+            canvas.innerHTML = `<p class="text-2xl mb-4 tracking-[0.5em] font-black">${targetWord}</p><input id="i12" oninput="if(this.value.toUpperCase()==='${targetWord}') { alert('YUTDINGIZ!'); startGame(12); }" class="p-2 glass text-center border-none rounded-lg bg-white/10 outline-none" placeholder="Yozing...">`;
+            break;
+        case 13: // Ballon
+            canvas.innerHTML = `<div id="r13" class="w-24 h-24 bg-pink-500 rounded-full cursor-pointer animate-bounce shadow-xl" onclick="this.style.display='none'; alert('BOOM!')"></div>`;
+            break;
+        case 14: // Wheel
+            canvas.innerHTML = `<div id="r14" class="w-32 h-32 border-8 border-dashed border-amber-500 rounded-full flex items-center justify-center text-2xl font-bold animate-spin-slow">?</div><button onclick="l14()" class="mt-4 bg-amber-600 px-6 py-2 rounded-xl font-bold">Aylantirish</button>`;
+            break;
+        case 15: // Password
+            canvas.innerHTML = `<p id="r15" class="text-xl font-mono glass p-4 mb-4 rounded-xl bg-white/5">********</p><button onclick="document.getElementById('r15').innerText = Math.random().toString(36).slice(-8)" class="bg-black text-white px-6 py-2 rounded-lg font-bold">Generate</button>`;
+            break;
+        case 16: // BMI
+            canvas.innerHTML = `<input id="h16" placeholder="Bo'y(cm)" type="number" class="p-2 glass mb-2 w-48 rounded bg-white/5 border-none outline-none"><br><input id="w16" placeholder="Vazn(kg)" type="number" class="p-2 glass mb-2 w-48 rounded bg-white/5 border-none outline-none"><br><button onclick="l16()" class="bg-emerald-500 px-6 py-2 rounded font-bold mt-2">Hisobla</button><p id="r16" class="mt-2 text-xl font-bold"></p>`;
+            break;
+        case 17: // Fast Math T/X
+            let valA = Math.floor(Math.random()*10), valB = Math.floor(Math.random()*10);
+            let isCorrect = Math.random() > 0.5;
+            let displayResult = isCorrect ? valA + valB : valA + valB + 1;
+            canvas.innerHTML = `<p class="text-3xl mb-6">${valA} + ${valB} = ${displayResult}</p><button onclick="alert(${isCorrect} ? 'To\'g\'ri' : 'Xato'); startGame(17)" class="bg-green-500 px-8 py-2 mr-2 rounded-xl font-bold">Tog'ri</button><button onclick="alert(${!isCorrect} ? 'To\'g\'ri' : 'Xato'); startGame(17)" class="bg-red-500 px-8 py-2 rounded-xl font-bold">Xato</button>`;
+            break;
+        case 18: // Stopwatch
+            canvas.innerHTML = `<h1 id="r18" class="text-6xl font-mono mb-6">0.00</h1><button onclick="l18(this)" class="bg-orange-500 px-10 py-3 rounded-2xl font-black tracking-widest">START</button>`;
+            break;
+        case 19: // Lotto
+            canvas.innerHTML = `<div id="r19" class="flex gap-2 mb-6"></div><button onclick="l19()" class="bg-purple-600 px-8 py-3 rounded-xl font-bold">Raqamlarni olish</button>`;
+            break;
+        case 20: // Color Words
+            canvas.innerHTML = `<p class="text-4xl font-black mb-4" style="color:red">KO'K</p><p class="mt-4 opacity-50">Yozuv rangini tanlang:</p><div class="flex gap-4 mt-2"><button onclick="alert('To-g-ri')" class="w-12 h-12 bg-red-500 rounded-full shadow-lg hover:scale-110 transition"></button><button onclick="alert('Xato')" class="w-12 h-12 bg-blue-500 rounded-full shadow-lg hover:scale-110 transition"></button></div>`;
+            break;
     }
 }
 
-function closeGame() {
-    document.getElementById('gameModal').classList.add('hidden');
-    showSection(AppState.score > 0 ? 'games' : 'home');
+// Logic Helperlar
+function l1(t){ 
+    let v=document.getElementById('i1').value; 
+    if(!v) return;
+    document.getElementById('r1').innerText = v == t ? "TOPDINGIZ! 🎉" : v < t ? "Kattaroq son ayting ⬆️" : "Kichikroq son ayting ⬇️"; 
 }
-
-// Initial Run
-window.onload = () => {
-    showSection('home');
-};
+function l4(a){ 
+    let v=document.getElementById('i4').value; 
+    alert(v == a ? "To'g'ri! ✅" : "Xato! ❌"); 
+    startGame(4); 
+}
+function l6(u){ 
+    let i=['🪨','✂️','📄'], b=i[Math.floor(Math.random()*3)];
+    let r = u === b ? "Durang! 🤝" : 
+           ((u==='🪨'&&b==='✂️') || (u==='📄'&&b==='🪨') || (u==='✂️'&&b==='📄')) ? "Yutdingiz! 🏆" : "Bot yutdi! 🤖"; 
+    document.getElementById('r6').innerText = `Siz: ${u} | Bot: ${b} -> ${r}`; 
+}
+function l7(){ 
+    if(!window.reactionTriggered) {
+        alert("Juda tez! 🛑 Rang yashil bo'lganda bosing.");
+        startGame(7);
+        return;
+    }
+    let d = Date.now() - window.startTime; 
+    alert("Reaksiya vaqti: " + d + "ms ⚡"); 
+    startGame(7); 
+}
+function l8(){ 
+    let r=Math.random()>0.5?"Burgut":"Anqo"; 
+    document.getElementById('r8').innerText = r==='Burgut'?"🦅":"🪙"; 
+    setTimeout(() => alert("Natija: " + r), 100);
+}
+function l10(){ 
+    let d=Math.floor(Math.random()*6)+1; 
+    document.getElementById('r10').innerText=['','⚀','⚁','⚂','⚃','⚄','⚅'][d]; 
+}
+function l14(){ 
+    let r=Math.floor(Math.random()*1000); 
+    document.getElementById('r14').innerText = r; 
+    alert("Sizga "+r+" ochko tushdi! 🎡"); 
+}
+function l16(){ 
+    let h=document.getElementById('h16').value/100, w=document.getElementById('w16').value; 
+    if(!h || !w) return;
+    document.getElementById('r16').innerText="BMI: "+(w/(h*h)).toFixed(1); 
+}
+function l18(b){ 
+    if(b.innerText==="START"){ 
+        b.innerText="STOP"; 
+        b.classList.replace('bg-orange-500', 'bg-red-600');
+        window.st=Date.now(); 
+        window.si=setInterval(()=>document.getElementById('r18').innerText=((Date.now()-window.st)/1000).toFixed(2),10); 
+    } else { 
+        clearInterval(window.si); 
+        b.innerText="START"; 
+        b.classList.replace('bg-red-600', 'bg-orange-500');
+    } 
+}
+function l19(){ 
+    let n=[]; 
+    while(n.length<6){ 
+        let r=Math.floor(Math.random()*49)+1; 
+        if(!n.includes(r)) n.push(r); 
+    } 
+    document.getElementById('r19').innerHTML=n.map(x=>`<span class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center font-bold text-white shadow-md">${x}</span>`).join(''); 
+}
